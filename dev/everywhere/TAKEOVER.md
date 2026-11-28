@@ -57,10 +57,10 @@ What works today: every app's actions are on its Link 1.1 card (surfaces, ranks,
 "other apps" list comes from Link's shared offers (catalog rules + the user's pins/hides/defaults); Tools ships the
 Arcade helper: file manager menus on Linux (Open With + Files, Caja, Dolphin, Nemo, Thunar), Windows (Explorer,
 "Show more options" on 11) and macOS (Finder Quick Actions + Services), and an Everywhere page (pins, output folder,
-a default per job). Box 1.0.1 shows real progress for every long action (yt-dlp's own bytes/speed/time left, file
+a default per job). Box (since 1.0.1) shows real progress for every long action (yt-dlp's own bytes/speed/time left, file
 bytes, image counts; a moving bar with a note when a step has no measure, never a fixed number) and downloads
 HLS/DASH streams 4 pieces at a time (measured 10.4 s → 3.5 s on a server that limits each connection; Box itself
-adds no slowdown over plain curl/yt-dlp). The helper (Link 1.1.2, in Tools 1.1.2) keeps "no number" as no number,
+adds no slowdown over plain curl/yt-dlp). The helper (Link 1.1.2, in Tools 1.1.2 and later) keeps "no number" as no number,
 runs no-input actions for the browser, and doesn't announce browser jobs twice. The browser extension: see below.
 
 == UX round (cloud session, 2026-11-25..28) ==

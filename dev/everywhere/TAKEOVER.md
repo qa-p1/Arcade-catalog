@@ -56,11 +56,10 @@ file's exact text when you run them. Clone what you need with `gh repo clone qa-
 == State when the cloud session stopped (2026-11-28) ==
 Stable releases: Link v1.1.2 (tag), Tools 1.1.3, Box 1.0.2, Lens 1.1.1, Look 1.1.1, Clipboard 1.1.1, Wheel 1.1.0,
 Shelf 1.1.0, Find 1.1.0, all promoted from their rc and checked byte for byte (Find 1.1.0 without its macOS gate:
-see "Still open"). Look 1.1.1 and Clipboard 1.1.1 were still going through Release → Gates → Promote when this was
-written: if `gh release view --repo qa-p1/Arcade-look` (or Arcade-clipboard) shows only v1.1.1-rc.1, finish that
-flow first (gates `previous` v1.1.0), then their docs PRs (CHANGELOG is already dated; STATUS.md and
-docs/v1/PROGRESS.md with the run links). Confirm with `gh release view --repo qa-p1/<repo>` (Link: `git ls-remote --tags`) before
-you start.
+see "Still open"). Every one of these has its docs merged (CHANGELOG dated, STATUS.md, docs/v1/PROGRESS.md with
+the run links). Confirm with `gh release view --repo qa-p1/<repo>` (Link: `git ls-remote --tags`) before you start,
+and check no cloud-session PR is still open (`gh pr list --repo qa-p1/<repo>`): if one is and its checks are green,
+merge it as rule 3 says.
 What works today: every app's actions are on its Link 1.1 card (surfaces, ranks, one-click, limits); every app's own
 "other apps" list comes from Link's shared offers (catalog rules + the user's pins/hides/defaults); Tools ships the
 Arcade helper: file manager menus on Linux (Open With + Files, Caja, Dolphin, Nemo, Thunar), Windows (Explorer,

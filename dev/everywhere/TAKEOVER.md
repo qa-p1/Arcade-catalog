@@ -4,8 +4,8 @@ Paste everything in the block below into Claude Code on your own computer, in an
 
 ```text
 You are taking over the "Arcade everywhere" plan for the Arcade apps (GitHub owner: qa-p1) on the owner's own
-computer. A cloud session did stages 1-4 and 6, most of 7, and most of stage 5 (the browser extension, see "Stage 5
-so far"). What's left of stage 5 needs this computer (the Mozilla signing key, the Zen browser, real YouTube). You
+computer. A cloud session did stages 1-4 and 6, most of 7, most of stage 5 (the browser extension, see "Stage 5
+so far") and a round of visible UX fixes across the apps (see "UX round"). What's left of stage 5 needs this computer (the Mozilla signing key, the Zen browser, real YouTube). You
 continue from here to the end. Work in plain, simple words with the owner. Never ask the owner to paste a secret into the chat.
 
 == Where things are ==
@@ -36,7 +36,8 @@ file's exact text when you run them. Clone what you need with `gh repo clone qa-
 5. At most 3 app repos in flight at once. Don't spawn sub-agents.
 6. Every app release: tag `vX.Y.Z-rc.N` via the repo's tag.yml workflow (inputs tag, sha; run on main;
    `git push` of tags is refused) → the Release run on that tag → gates.yml on the rc tag (input `previous` = the
-   previous stable tag; Tools also takes `update-from` = an earlier rc on the test channel) → promote.yml on main
+   previous stable tag; Tools also takes `update-from` = an earlier rc, a PRERELEASE such as v1.1.3-rc.1: the gate
+   stops at its first job if you give it a stable tag) → promote.yml on main
    (input `rc-tag`) → check the stable release is byte-for-byte the rc: AppImage, dmg, setup.exe and SHA256SUMS.txt
    identical; arcade-release.json and manifest.json differ only in channel, tag and notes link; manifest.json.sig
    only in stable → a docs PR (CHANGELOG section dated, docs/v1/PROGRESS.md entry with the run links).
@@ -44,10 +45,13 @@ file's exact text when you run them. Clone what you need with `gh repo clone qa-
    is private: never put it in commits, URLs or requests.
 8. Keep disk use sane: don't repeatedly fill and clean the disk; delete a build folder once when it's no longer needed.
 
-== State when the cloud session stopped (2026-11-24) ==
-Stable releases: Link v1.1.2 (tag), Tools 1.1.2, Box 1.0.1, Lens 1.1.0, Look 1.1.0, Wheel 1.1.0, Shelf 1.1.0,
-Find 1.1.0, Clipboard 1.1.0, all promoted from their rc and checked byte for byte (Find 1.1.0 without its macOS
-gate: see "Still open"). Confirm with `gh release view --repo qa-p1/<repo>` (Link: `git ls-remote --tags`) before
+== State when the cloud session stopped (2026-11-28) ==
+Stable releases: Link v1.1.2 (tag), Tools 1.1.3, Box 1.0.2, Lens 1.1.1, Look 1.1.1, Clipboard 1.1.1, Wheel 1.1.0,
+Shelf 1.1.0, Find 1.1.0, all promoted from their rc and checked byte for byte (Find 1.1.0 without its macOS gate:
+see "Still open"). Look 1.1.1 and Clipboard 1.1.1 were still going through Release → Gates → Promote when this was
+written: if `gh release view --repo qa-p1/Arcade-look` (or Arcade-clipboard) shows only v1.1.1-rc.1, finish that
+flow first (gates `previous` v1.1.0), then their docs PRs (CHANGELOG is already dated; STATUS.md and
+docs/v1/PROGRESS.md with the run links). Confirm with `gh release view --repo qa-p1/<repo>` (Link: `git ls-remote --tags`) before
 you start.
 What works today: every app's actions are on its Link 1.1 card (surfaces, ranks, one-click, limits); every app's own
 "other apps" list comes from Link's shared offers (catalog rules + the user's pins/hides/defaults); Tools ships the
@@ -58,6 +62,35 @@ bytes, image counts; a moving bar with a note when a step has no measure, never 
 HLS/DASH streams 4 pieces at a time (measured 10.4 s → 3.5 s on a server that limits each connection; Box itself
 adds no slowdown over plain curl/yt-dlp). The helper (Link 1.1.2, in Tools 1.1.2) keeps "no number" as no number,
 runs no-input actions for the browser, and doesn't announce browser jobs twice. The browser extension: see below.
+
+== UX round (cloud session, 2026-11-25..28) ==
+The owner asked for changes users actually notice. Shipped (each released through the full flow):
+- Box 1.0.2: copy a video link and the Island offers Download video / Get transcript / Get thumbnail (a file link:
+  Download file; any other page: Save page, Markdown) and opening one fills the link in without running it; with
+  nothing typed the Island shows favourites and recent tools; Box's downloader, transcript and thumbnail cards now
+  have the browser-video/browser-audio surfaces, so the extension's right-click on a video or audio offers them.
+- Tools 1.1.3: each app's own coloured icon everywhere (was a grey glyph); setup installs all picked apps after ONE
+  confirmation ("Install N apps") and ends with "Try your apps" (each app's shortcut, a Try it button); the Arcade
+  helper no longer shows as a health problem. The UI shell is 235 KB of its 240 KB budget: the icons load as files and
+  the setup screen loads lazily; keep it that way.
+- Lens 1.1.1: the first time Lens opens it shows a welcome (what it does, the capture shortcut as keys, Settings /
+  Capture now) instead of landing on Settings.
+- Look 1.1.1: Settings › File manager notices a GNOME Files that was open before Look was set up and offers
+  "Restart Files"; the setup summary is shorter.
+- Clipboard 1.1.1: when sync setup can't use the key store, the message tells locked from missing and names what to
+  install for this desktop (GNOME Keyring, KDE Wallet with Secret Service, or GNOME Keyring/KeePassXC started with the
+  session on tiling compositors). The key still never goes to a plain file.
+- Arcade-browser (#4, not released yet: still 0.1.0): Alt+Shift+X opens the popup (NOT Alt+Shift+A: Chrome uses that
+  for "focus inactive dialogs" and browser shortcuts win); `a <words>` in the address bar suggests the best action
+  and Enter opens its form; the settings page has Test connection (apps, helper, or what to fix).
+Not seen on a real desktop yet (check these in step 4 and screenshot them): the Lens welcome on Wayland (Settings is
+its own process there and the background instance captures); Look's Restart Files on a real GNOME; Clipboard's
+message on a desktop without a keyring; Box's right-click video/audio entries in a real browser with Box 1.0.2; Tools'
+one-confirmation setup and Try it buttons with real installs; the extension's Alt+Shift+X and `a` keyword in Chrome,
+Firefox and Zen. The extension's e2e still pins Tools 1.1.2 and Box 1.0.1 in test/e2e/apps.json: move it to Tools
+1.1.3 and Box 1.0.2 (a PR on Arcade-browser) and add an e2e for the Box video/audio entries.
+Local check prerequisites learned on the way: Look's scripts/check needs gstreamer1.0-plugins-bad,
+gstreamer1.0-libav and p7zip-full (CI installs them); Clipboard's needs Flutter 3.47.2 (CI's pinned version).
 
 == Stage 5 so far (cloud session, 2026-11-23/24) ==
 All merged on main; nothing of the cloud session is waiting in a PR:
@@ -77,9 +110,10 @@ What stage 5 still needs (step 2 lists them in full):
 - Live results for selected amounts/dates (needs a fast preview method in the helper first).
 - "Send to my devices ▸ <device>" listing Clipboard's devices (today Clipboard's own "Send to my devices" offer is
   in the menus, without the device list).
-- Box's downloader card has no `browser-video` surface, so the video button finds it through the page or link
-  offers; Transcript/Thumbnail/Audio-only offers on videos need Box card entries too.
-- The settings page's "Test connection" (the popup shows the connection today).
+- Box 1.0.2 gives its downloader, transcript and thumbnail the browser-video/audio surfaces; an "Audio only" entry
+  on videos still needs a Box card entry (or a preset of the downloader).
+- "Test connection" is done (#4); it reads the helper's status. Tools' "Connected" (below) needs the extension to
+  ping the helper so the helper can record it.
 - Real YouTube, real downloads and Zen on this computer; the AMO keys; the 1.0.0 release.
 - Tools' Everywhere page: installing the extension in each browser it finds, doing ~90% of the work itself (step 2.1,
   "Installing it"), and "Connected".
@@ -138,7 +172,8 @@ owner's Zen reads native messaging host manifests from; clean up everything. Rep
       (`clipboard.devices`), greyed out with the reason past Clipboard's limits (16 MB, 32 files).
    g. Not connected: "Install Arcade Tools to connect" with a link; an app that isn't installed shows
       "Install Arcade X" (Tools' request_install).
-   h. Settings page: hover button on/off, download notifications on/off, connection status and a "Test connection".
+   h. Settings page: hover button on/off, download notifications on/off, connection status and a "Test connection"
+      (done in #4, with the keyboard help).
    What the user must find there, per app (PLAN.md 4.8; it comes from the cards, check every line in the e2e):
    - Box: media download (video, audio, formats, subtitles), transcript, thumbnail, all images on the page, direct
      file download, page to PDF or screenshot, page to text/Markdown, site check, WHOIS, QR for the page; every image
@@ -200,9 +235,9 @@ owner's Zen reads native messaging host manifests from; clean up everything. Rep
    the real pages, e.g. the downloader's other supported sites).
 3. Arcade-Link: the helper writes host files to both Zen candidates (crates/arcade-helper/src/integrations/
    browsers.rs). If step 1 B finds Zen reads a third place, add it (Link 1.1.3 after its CI and real-fleet e2e);
-   if it reads one of the two, remove the other in the same way. Then Tools ships the newest Link (Tools 1.1.3
-   through the release flow), and Arcade-browser's test/e2e/apps.json moves to that Tools release. If Zen reads
-   one of the two and nothing changes, Tools 1.1.2 (Link 1.1.2) already has everything.
+   if it reads one of the two, remove the other in the same way. Then Tools ships the newest Link (the next Tools,
+   1.1.4, through the release flow), and Arcade-browser's test/e2e/apps.json moves to that Tools release. If Zen reads
+   one of the two and nothing changes, Tools 1.1.3 (Link 1.1.2) already has everything.
 4. Release the extension 1.0.0 after its CI, the e2e with the released helper and Box, and a check that the .xpi is
    signed.
 

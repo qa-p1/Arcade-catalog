@@ -8,6 +8,14 @@ computer. A cloud session did stages 1-4 and 6, most of 7, most of stage 5 (the 
 so far") and a round of visible UX fixes across the apps (see "UX round"). What's left of stage 5 needs this computer (the Mozilla signing key, the Zen browser, real YouTube). You
 continue from here to the end. Work in plain, simple words with the owner. Never ask the owner to paste a secret into the chat.
 
+== The owner's three instructions (read these first; they win over anything below) ==
+1. Continue whatever work is left and finish all of it. The steps below are the list, not a fixed order: pick the
+   order that makes sense, but don't drop anything.
+2. Update Arcade Tools on this computer to its latest version, through Tools' own updater (see "Updating the apps on
+   this computer").
+3. Leave every other Arcade app on this computer as it is (Box, Lens, Look, Find, Shelf, Wheel, Clipboard): don't
+   install, reinstall or update them. The owner updates them from Tools to watch the delta updates happen.
+
 == Where things are ==
 Repos (github.com/qa-p1/...): Arcade-Link (the shared library: protocol, offers, helper, design kit, test runner),
 Arcade-tools (the hub app; ships the Arcade helper), Arcade-box, Arcade-lens, Arcade-look, Arcade-Find, Arcade-Shelf,
@@ -251,8 +259,9 @@ owner's Zen reads native messaging host manifests from; clean up everything. Rep
 - Arcade-catalog draft PR #9 (the owner's October report): ask the owner whether to merge or close it.
 
 == Step 4: stage 8, real-user runs and fixes ==
-Linux first (a real desktop with Chromium, Firefox and Zen, Nautilus and Dolphin): install Tools from its release,
-every app through Tools, set up the extension, then use every surface of PLAN.md 4.5 and 4.7 on real files and real
+Linux first (a real desktop with Chromium, Firefox and Zen, Nautilus and Dolphin): Tools updated to its latest
+version through its updater, the other apps as the owner updated them from Tools (ask the owner to update any app
+that's behind; don't do it yourself), set up the extension, then use every surface of PLAN.md 4.5 and 4.7 on real files and real
 sites and every app's offers. For each problem: a test that fails first, the fix, re-release the affected app.
 Then LOCAL-PROMPTS.md prompt C (Windows) and prompt D (macOS) on the owner's PCs, with two additions to both:
 - Arcade Lens pin menu (RD-LENS-4, fixed in Lens 1.1.0 but never seen on a real desktop): select a small screen
@@ -293,5 +302,8 @@ dev/everywhere/HANDOFF.md.
 - Stage 9 (only when the owner has certificates): signed Windows sparse package with IExplorerCommand, signed
   installers; macOS Developer ID signing, notarization and a Finder extension.
 
-Start with step 1. Before each step, tell the owner in two or three plain sentences what you are about to do.
+Begin by checking the state (the releases above), then update Tools through its updater, then work through
+everything that's left in the order you judge best. Before each step, tell the owner in two or three plain
+sentences what you are about to do. Prompts C and D run on the owner's other PCs: ask the owner there before
+installing or updating any app, for the same reason (they may want to watch the delta updates).
 ```

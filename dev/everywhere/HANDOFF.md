@@ -27,28 +27,40 @@ downloading. Usage is limited: work in few, direct steps.
 - Find 1.1.0's skipped gates ran once on v1.1.0-rc.3 and all passed (#42). Clipboard: Gradle cache (#47).
 - Catalog #26: `pairs` for Box, Clipboard, Look, Shelf, Wheel.
 
+## Done after the handoff (cloud, 2026-11-29)
+
+Items 1–5 of the earlier "Next" list are done:
+
+- **Tools 1.1.4** released and byte-checked (Release 46247453278, Gates 46249964537 with `update-from` an rc,
+  Promote 46252119714); docs #81. tray-resident-e2e did not fail again.
+- **Box 1.0.4** released and byte-checked (Release 46250981022, Gates 46255350012 13/13, Promote 46255992410); docs #73.
+- **Extension 1.0.0** released: Arcade-browser #5 (Tools 1.1.4 and Box 1.0.4 in the e2e; Box's video/audio entries may
+  be disabled with a yt-dlp reason on CI), #6 (an rc tag on the release's version), #7 (the release runs from main
+  for any tag, prints the Mozilla keys' lengths, never publishes a stable release without a signed add-on; README
+  "Releases" says how to set the keys from a file). `v1.0.0` has the Mozilla-signed `.xpi` (unlisted), `updates.json`,
+  the Chromium zip, the source zip and SHA256SUMS.
+- **Firefox add-on stays unlisted (owner's choice):** Mozilla signs unlisted versions automatically within minutes;
+  a listing waits for review. #8 tried the listing and #9 reverted it (keeping #8's e2e fix: point at a picture or
+  video until its button shows). Nothing was sent to the listed channel; the version on main is 1.0.0. A
+  `v1.0.1-rc.1` prerelease was made from #8 before the revert; unless the owner deleted it, the next 1.0.1 rc is
+  `v1.0.1-rc.2`. No Chrome Web Store for now (owner's choice): Chromium browsers load it unpacked.
+- **Install docs:** Tools' everywhere.md has per-browser steps (Firefox family: Tools or the .xpi; Chromium family:
+  Tools plus Load unpacked, by hand from the zip, updating), #82. The "browser extension … when it ships" sentence is
+  gone from Lens #46, Look #52, Clipboard #49 and Wheel #33, which now link to those steps (Box, Find and Shelf had
+  no such sentence).
+- **Clipboard #48** merged (the release-signed APK as an artifact). The owner's 3uTools signing of the IPA failed
+  with Apple's -80046 (Apple refusing the sign-in token), not a problem in the IPA.
+- **Look 1.1.2** released and byte-checked: Rust 1.92 (#49), Tauri 2.12 with notify-rust 4.19 and zip 9.9 (#50,
+  installers up to 1.7% larger), version (#51); Release 46265253598, Gates 46268528119 12/12, Promote 46269281836;
+  docs #52.
+
 ## Next, in order
 
-1. **Tools 1.1.4:** when Release 46247453278 is green, Gates on `v1.1.4-rc.1` (previous `v1.1.3`, `update-from` an
-   earlier rc prerelease), Promote, digest byte check, docs PR (CHANGELOG dated, STATUS, PROGRESS with run links).
-   tray-resident-e2e failed once on CI (two `--background` residents after the window closed; 3/3 local passes); its
-   assertion now prints each process's argv, parent and Tools' log. If it repeats, fix the cause it names.
-2. **Box 1.0.4:** merge #72 when green, tag `v1.0.4-rc.1`, Release, Gates (previous `v1.0.3`), Promote, byte check,
-   docs PR.
-3. **Extension 1.0.0** (branch `claude/extension-1.0.0`, pushed, no PR yet): set `test/e2e/apps.json` to Tools
-   1.1.4 and Box 1.0.4 (tag, asset, sha256 from SHA256SUMS), open the PR. Its new e2e covers live answers (150 ms),
-   the ping → `status browserList` Connected, and Box's video/audio entries incl. `#audio`. Merge when green, then
-   `tag.yml` `v1.0.0-rc.1` → check the prerelease → `tag.yml` `v1.0.0` on the same commit (Mozilla signs it; check
-   the release has a signed `.xpi` and `updates.json`). Then a docs PR updating each app README's "browser extension
-   comes later" sentence (Box, Lens, Look, Find, Shelf, Clipboard, Wheel).
-4. **Clipboard #48** (keep the release-signed APK as an artifact): merge when green. The owner asked for phone
-   builds: iPhone IPA run 46247955644 (unsigned; owner signs), APK from #48's run.
-5. **Look:** Tauri 2.12 and the plugin updates need Rust ≥1.92 (every 2.12 release; Look is pinned to 1.88 and on
-   the newest versions 1.88 allows). Move Look's toolchain to 1.92 (fix new clippy lints), then the upgrade with
-   notify-rust 4.19 and zip 9.8, binary size check, release 1.1.2.
-6. Still open from the takeover prompt: Clipboard hotkey_manager 0.4/window_manager 0.7 with Flutter 3.50; Find's
-   accesskit/sctk/x11rb with an egui update; Box gates back to `--dashboard`; Link 1.1 helper real-fleet e2e with
-   Box; stage 9 when the owner has certificates.
+1. Clipboard hotkey_manager 0.4/window_manager 0.7 with Flutter 3.50.
+2. Find's accesskit/sctk/x11rb with an egui update.
+3. Box gates back to `--dashboard`.
+4. Link 1.1 helper real-fleet e2e with Box.
+5. Stage 9 when the owner has certificates.
 
 ## Needs the owner's computer (ask them; do these last)
 

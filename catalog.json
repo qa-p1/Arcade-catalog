@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-22",
+  "updated": "2026-11-29",
   "apps": [
     {
       "id": "arcade.box",
@@ -23,7 +23,16 @@
       "minTools": "0.2.0",
       "docs": "README.md",
       "resident": true,
-      "homepage": "https://github.com/qa-p1/Arcade-box"
+      "homepage": "https://github.com/qa-p1/Arcade-box",
+      "pairs": {
+        "arcade.clipboard": "Send a tool's result to your devices.",
+        "arcade.find": "Search your files for a tool's text result.",
+        "arcade.lens": "Read text and scan codes in a tool's picture.",
+        "arcade.look": "Preview a tool's result in Look.",
+        "arcade.shelf": "Keep a tool's result on a shelf.",
+        "arcade.tools": "Manage Box's updates, engines and shortcuts.",
+        "arcade.wheel": "Put your favourite tools on the wheel."
+      }
     },
     {
       "id": "arcade.clipboard",
@@ -46,7 +55,16 @@
       "minTools": "0.2.0",
       "docs": "README.md",
       "resident": true,
-      "homepage": "https://github.com/qa-p1/Arcade-clipboard"
+      "homepage": "https://github.com/qa-p1/Arcade-clipboard",
+      "pairs": {
+        "arcade.box": "Run Box tools on a clip.",
+        "arcade.find": "Search your files for copied text.",
+        "arcade.lens": "Read text and scan codes in a copied picture.",
+        "arcade.look": "Preview a copied file.",
+        "arcade.shelf": "Keep a clip on a shelf.",
+        "arcade.tools": "Manage Clipboard's updates and shortcuts.",
+        "arcade.wheel": "Open your copy history from the wheel."
+      }
     },
     {
       "id": "arcade.find",
@@ -135,7 +153,16 @@
       "minTools": "0.2.0",
       "docs": "README.md",
       "resident": true,
-      "homepage": "https://github.com/qa-p1/Arcade-look"
+      "homepage": "https://github.com/qa-p1/Arcade-look",
+      "pairs": {
+        "arcade.box": "Run Box tools on the file you're previewing.",
+        "arcade.clipboard": "Send the file you're previewing to your devices.",
+        "arcade.find": "Search your files for the preview's name.",
+        "arcade.lens": "Read text and scan codes in a picture you're previewing.",
+        "arcade.shelf": "Keep the file you're previewing on a shelf.",
+        "arcade.tools": "Manage Look's updates and shortcuts.",
+        "arcade.wheel": "Add the file you're previewing to the wheel."
+      }
     },
     {
       "id": "arcade.shelf",
@@ -160,7 +187,16 @@
       "minTools": "0.2.0",
       "docs": "README.md",
       "resident": true,
-      "homepage": "https://github.com/qa-p1/Arcade-Shelf"
+      "homepage": "https://github.com/qa-p1/Arcade-Shelf",
+      "pairs": {
+        "arcade.box": "Run Box tools on what you kept.",
+        "arcade.clipboard": "Send what you kept to your devices.",
+        "arcade.find": "Search your files for kept text.",
+        "arcade.lens": "Read text and scan codes in a kept picture.",
+        "arcade.look": "Preview what you kept.",
+        "arcade.tools": "Manage Shelf's updates and shortcuts.",
+        "arcade.wheel": "Open your shelf from the wheel."
+      }
     },
     {
       "id": "arcade.wheel",
@@ -183,7 +219,16 @@
       "minTools": "0.2.0",
       "docs": "README.md",
       "resident": true,
-      "homepage": "https://github.com/qa-p1/Arcade-wheel"
+      "homepage": "https://github.com/qa-p1/Arcade-wheel",
+      "pairs": {
+        "arcade.box": "Put any Box tool on a slot.",
+        "arcade.clipboard": "Open your copy history from a slot.",
+        "arcade.find": "Start a file search from a slot.",
+        "arcade.lens": "Start a Lens capture from a slot.",
+        "arcade.look": "Preview a file from a slot.",
+        "arcade.shelf": "Open your shelf from a slot.",
+        "arcade.tools": "Manage Wheel's updates and shortcuts."
+      }
     }
   ],
   "tools": {

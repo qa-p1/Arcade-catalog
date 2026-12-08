@@ -111,6 +111,7 @@ class ValidatorTests(unittest.TestCase):
             "arcade.lens": "Arcade-lens", "arcade.box": "Arcade-box",
             "arcade.clipboard": "Arcade-clipboard", "arcade.shelf": "Arcade-Shelf",
             "arcade.wheel": "Arcade-wheel", "arcade.tools": "Arcade-tools",
+            "arcade.control": "Arcade-control",
         }
         for app in catalog["apps"] + [catalog["tools"]]:
             with self.subTest(app=app["id"]):

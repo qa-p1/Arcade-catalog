@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-11-29",
+  "updated": "2026-12-08",
   "apps": [
     {
       "id": "arcade.box",
@@ -26,6 +26,7 @@
       "homepage": "https://github.com/qa-p1/Arcade-box",
       "pairs": {
         "arcade.clipboard": "Send a tool's result to your devices.",
+        "arcade.control": "Open processes, system information and folder sizes in Control.",
         "arcade.find": "Search your files for a tool's text result.",
         "arcade.lens": "Read text and scan codes in a tool's picture.",
         "arcade.look": "Preview a tool's result in Look.",
@@ -67,6 +68,39 @@
       }
     },
     {
+      "id": "arcade.control",
+      "name": "Arcade Control",
+      "repo": "qa-p1/Arcade-control",
+      "pitch": "Manage apps, processes, startup and storage",
+      "tagline": "Apps, processes, startup, storage and system info, one shortcut away.",
+      "description": "Arcade Control lists every app from every package manager on your computer in one searchable popup, and uninstalls, installs and updates them with a review of every command first. It also shows what is running, what starts at login and what fills your disk, with cleanup you approve item by item.",
+      "category": "toolbox",
+      "icon": "icons/arcade.control.svg",
+      "screenshots": [],
+      "platforms": {
+        "linux": "ci",
+        "windows": "ci",
+        "macos": "ci"
+      },
+      "linkProtocol": [
+        1
+      ],
+      "minTools": "0.2.0",
+      "docs": "README.md",
+      "resident": false,
+      "homepage": "https://github.com/qa-p1/Arcade-control",
+      "pairs": {
+        "arcade.box": "Start Box Flows when apps are installed, removed or updated.",
+        "arcade.clipboard": "Copy process and system details to your history.",
+        "arcade.find": "Show a folder's size from your search.",
+        "arcade.lens": "Look up a selected app or process in Control.",
+        "arcade.look": "Preview the largest files Storage finds.",
+        "arcade.shelf": "Keep large files from Storage on a shelf.",
+        "arcade.tools": "Hand Arcade apps' installs and removals to Tools.",
+        "arcade.wheel": "Open your apps or what's running from the wheel."
+      }
+    },
+    {
       "id": "arcade.find",
       "name": "Arcade Find",
       "repo": "qa-p1/Arcade-Find",
@@ -91,6 +125,7 @@
       "pairs": {
         "arcade.box": "Run tools on files from your search.",
         "arcade.clipboard": "Send search results to your copy history.",
+        "arcade.control": "See how much space a folder from your search takes.",
         "arcade.lens": "Search for files from a screen selection.",
         "arcade.look": "Preview files from your search.",
         "arcade.shelf": "Keep search results on a shelf.",

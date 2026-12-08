@@ -32,6 +32,7 @@ folders.
 
 - **Box:** $XDG_DATA_HOME/dev.arcadebox.app; $XDG_DATA_HOME/arcadebox
 - **Clipboard:** $XDG_DATA_HOME/dev.arcade.clipboard; $XDG_DATA_HOME/clipboard
+- **Control:** $XDG_CONFIG_HOME/arcade/control; $XDG_DATA_HOME/arcade/control; $XDG_CACHE_HOME/arcade/control
 - **Find:** $XDG_CONFIG_HOME/arcade-find; $XDG_DATA_HOME/arcade-find
 - **Lens:** $XDG_CONFIG_HOME/arcadelens; $XDG_DATA_HOME/arcadelens
 - **Look:** $XDG_CONFIG_HOME/arcade-look
@@ -42,6 +43,7 @@ folders.
 
 - **Box:** %APPDATA%\dev.arcadebox.app; %APPDATA%\Arcade Box\Arcade Box\data
 - **Clipboard:** %APPDATA%\dev.arcade\clipboard
+- **Control:** %APPDATA%\Arcade\Control; %LOCALAPPDATA%\Arcade\Control
 - **Find:** %APPDATA%\Arcade\Arcade Find; %LOCALAPPDATA%\Arcade\Arcade Find
 - **Lens:** %APPDATA%\Arcade\Arcade Lens\config; %APPDATA%\Arcade\Arcade Lens\data
 - **Look:** %APPDATA%\arcade-look
@@ -52,11 +54,17 @@ folders.
 
 - **Box:** ~/Library/Application Support/dev.arcadebox.app; ~/Library/Application Support/dev.Arcade-Box.Arcade-Box
 - **Clipboard:** ~/Library/Application Support/dev.arcade.clipboard
+- **Control:** ~/Library/Application Support/Arcade/Control; ~/Library/Caches/Arcade/Control
 - **Find:** ~/Library/Application Support/Arcade Find
 - **Lens:** ~/Library/Application Support/dev.Arcade.Arcade-Lens
 - **Look:** ~/Library/Application Support/arcade-look
 - **Shelf:** ~/Library/Application Support/qa-p1/ArcadeShelf
 - **Wheel:** ~/Library/Preferences/Arcade Wheel/Arcade Wheel
+
+Arcade Control also sets up small background pieces outside its folders, and its uninstall removes them:
+- the daily update check: a systemd user timer on Linux, a scheduled task on Windows, a LaunchAgent on macOS;
+- the shortcut keeper's login entry, where the desktop needs one;
+- the history sampler, if you turned it on.
 
 Arcade Link also keeps shared app manifests outside those folders: under
 $XDG_DATA_HOME/arcade/apps on Linux (default ~/.local/share/arcade/apps),

@@ -1,4 +1,4 @@
-# Arcade premium plan: handoff (2026-12-12, 22:10 UTC)
+# Arcade premium plan: handoff (2026-12-13)
 
 This is working state for the next session. It is not user documentation. The plan itself is the owner's Claude Doc
 "Arcade suite: 10x premium plan".
@@ -17,59 +17,74 @@ This is working state for the next session. It is not user documentation. The pl
   merge messages. Apps merge with `merge`; Link and catalog squash. No HTML tracker pages.
 
 ## Branches
-Every repo below has `wip/premium-handoff` pushed at the same commit as its working branch. Continue on the working
-branch (it has the PR), not on the handoff branch. The last commits titled "Work in progress on the premium plan" are
-unreviewed and may not build.
+Continue on each repo's working branch (it has the PR). `wip/premium-handoff` in every repo points at the same commit
+as its working branch. CI states are at the listed head.
 
-| Repo | Working branch (base main) | Head | PR | CI at head (22:04 UTC) | Version |
+| Repo | Working branch | Head | PR | CI at head | Phase 1 code |
 |---|---|---|---|---|---|
-| Arcade-Link | premium/link-1.4 | 66f97dc | none yet | not run | 1.4.0 |
-| Arcade-Find | premium/find-fallbacks-motion | c04f7b4 | #47 | red: check ubuntu/macos/windows and the settings screenshots (WIP doesn't build yet); green at b85da55 | 1.2.0 |
-| Arcade-box | premium/box-1.3 | 75d533b | #84 | green | 1.3.0 |
-| Arcade-clipboard | premium/picker | 32d7679 | #55 | red: Linux build and AppImage smoke (WIP; earlier also the packages.microsoft.com apt 403) | 1.3.0 |
-| Arcade-look | premium/look-1.2-more | d070757 | none yet | not run | 1.2.0 (rc.1 exists, no stable) |
-| Arcade-wheel | premium/ring-surfaces-motion | 02d7302 | #36 | green | 1.4.0 |
-| Arcade-Shelf | premium/tiles-motion | de81550 | #33 | at c7c4442 macOS failed UiTest::withoutACompositorTheSurfaceFillsTheWindow '!frames.isEmpty()'; WIP head unchecked | 1.4.0 |
-| Arcade-control | premium/control-1.1-more | 6ef1a96 | none yet | not run | 1.1.0 (rc.1 exists, no stable) |
-| Arcade-tools | premium/tools-10x | 026c3c6 | #93 | red: appimage check (red since e3f9671, real cause not found yet; its cargo tests pass) and macOS dmg check (new with WIP) | 1.3.0 |
-| Arcade-lens | premium/lens-1.3 | 11300d6 | #60 (supersedes #57/#58/#59) | red: test on all three OSes (WIP); green at e18f750 | 1.3.0 |
-| Arcade-catalog | (none yet: premium/install-contract to do) | 90822bb | none | - | - |
+| Arcade-Link | premium/link-1.4 | a62c4a1 | #106 | green | done |
+| Arcade-Find | premium/find-fallbacks-motion | 06021bc | #47 | red: check (macos-15) only | done |
+| Arcade-box | premium/box-1.3 | 942860a | #84 | red: Check on all four OSes (not looked at yet) | done |
+| Arcade-clipboard | premium/picker | 88a8a3b | #55 | green | done |
+| Arcade-look | premium/look-1.2-more | 448158d | #64 (draft) | red: Installers / Linux (expected: regenerate packaging/linux/native from the artifact), Check windows and macos | done |
+| Arcade-wheel | premium/ring-surfaces-motion | 9f480eb | #36 | green | done (shortcut.used waits for the Link 1.4 Qt module) |
+| Arcade-Shelf | premium/tiles-motion | 34261d1 | #33 | running at handoff | done |
+| Arcade-control | premium/control-1.1-more | 6ef1a96 | none yet | not run | NOT DONE |
+| Arcade-tools | premium/tools-10x | 026c3c6 | #93 | red: 8 checks (appimage, dmg, ...) | NOT DONE |
+| Arcade-lens | premium/lens-1.3 | 11300d6 | #60 | red: test on 3 OSes (WIP doesn't build) | NOT DONE |
+| Arcade-catalog | premium/install-contract (to create) | - | none | - | NOT DONE |
 
-Already released or merged earlier: Link 1.3.5 (motion v2), Control 1.1.0-rc.1, Look 1.2.0-rc.1. Tools #93 already
-has the catalog install contract, Control showing at once on a fresh install, and the Control tray fix.
+Apps that use Link 1.4 before it is tagged pin the PR commit: Rust `rev = "a62c4a1fe9356e44ba8bbd88781e1e318781b5e8"`;
+Shelf vendors the Qt module and kit from that commit (scripts/vendor-link.py). Phase 3 swaps every pin for `v1.4.0`.
 
-## What each WIP diff holds and what's left
-Shared items for every app are PERF-3 (status.firstFrameMs {last,p95,samples}), Restart moved into a Troubleshooting
-tray submenu, shortcut.used app.event, a one-card welcome plus a What's new card, the macOS Option+Command family for
-new installs, overlay text of 14 px or more, and Hyprland single animation. Check each app for all of them.
+## Done this session (2026-12-13)
+- **Box**: live provider "Tools" (search.query/search.run), shortcut.used, Island PERF-3 (status and --status),
+  result card for single-output jobs (Open, Copy, Pin, Send to Shelf, Open in Look, Show in folder, More; no Undo:
+  there is no safe trash), Troubleshooting tray with About, macOS default Shift+Super+Space for new installs,
+  What's new card, Windows 11 Mica on the Dashboard (opt-in setting, Windows 11 only).
+- **Find**: provider not_found read from the reason too, What's new card.
+- **Clipboard**: live provider "Clips" wired into the Link handler, not_found errors, Troubleshooting tray on Linux
+  (DBusMenu), Windows and macOS, About opens Settings there, macOS Alt+Super+V for new installs (and a fix: a fresh
+  profile saved the previous default on its second launch), What's new card; notices/CI accept a rev pin.
+- **Look**: AppImage 165 -> 107 MiB (decoder-only FFmpeg built in CI, unused GStreamer plugins dropped, 120 MiB CI
+  gate), look.inspect thumbnail option, macOS Alt+Super+Y, Troubleshooting tray, What's new card. Draft PR #64.
+- **Wheel**: slot suggestions (Control's snapshot blended with the picker's own frecency, deck apps left out),
+  PERF-3, Troubleshooting tray with About, overlay text 14 px (tested), welcome and What's new cards, light/dark
+  petal shots in docs/user/images.
+- **Shelf**: vendored Link 1.4 Qt module and kit; live provider "Shelf" (every collection, Open/Copy/Remove,
+  not_found); aliases (item menu, Alias...) and usage ranking in the filter and search, clearable in Settings >
+  Storage; shelf.add carries job `item.keep` (Send to Shelf target); PERF-3; shortcut.used; Troubleshooting tray with
+  About; overlay type 15/14 px in the panel; macOS Alt+Super+S for new installs; welcome (empty collection) and
+  What's new (Settings); UI test frame wait asks for a frame on every poll (the macOS UiTest failure).
 
-- **Link**: SearchItem/SearchAction types, ranking, FirstFrameStats and search/rank vectors are done (0a55e61). Plus
-  WIP. Left: SPEC/ARCADE_APP/NEW_APP_SPEC text (including the catalog `install` object as Tools reads it), server
-  handler registration, snapshot write/read, the Qt module, conformance (PERF-3 advisory, UI-3, search manifest),
-  design RESULT_CARD.md, SHORTCUTS.md, the OKLCH ramp with a "more contrast" variant, CHANGELOG, a draft PR, then the
-  1.4.0 release.
-- **Find**: fallback rows, open motion and firstFrameMs in --status are done. WIP: launcher sizing, root search, Ctrl+K
-  panel and the preview pane, partial. Left: make it build, finish the root search (live within 120 ms plus snapshot,
-  merged by mergeKey), the look.inspect preview, aliases and peer frecency, and the shared items.
-- **Box**: learned ranking, two-line rows, motion, one verb per app (handoffs to Lens and Clipboard), browse vs
-  searchable tools, aliases and the core search provider are done. Left: wiring the live provider into Link, the
-  result card UI, Island PERF-3, the shared items, Mica/vibrancy, docs.
-- **Clipboard**: ranking, filters, Space -> Look and motion are done. Left: the apt fix (remove the runner's
-  microsoft-prod list before apt-get update in every job), make the WIP build, Flutter kit feel, the live provider
-  with privacy rules, picker PERF-3, the shared items.
-- **Look**: PERF-3 timing, 60 s grace and the What's new backend are done (ca0d989). Left: the AppImage size cut with a
-  CI size check, the look.inspect thumbnail option, Option+Command+Y on macOS, the shared items, a PR.
-- **Wheel**: accent ring and 150 ms open are done; green. Left: light/dark petal shots, slot suggestions from Control's
-  snapshot, picker frecency, PERF-3, the shared items.
-- **Shelf**: tiles and spring motion are done. Left: find the cause of the macOS UI failure, Send to Shelf as the
-  default target, the live provider, aliases, PERF-3, the shared items.
-- **Control**: core search snapshot, aliases, onboarding, first-frame stats and the macOS family are in core
-  (c3d392e). Left: real app icons per platform, UI wiring, the snapshot writer and search.run on its Link server,
-  a PR.
-- **Tools**: core first-frame record, shortcut.used reading, the Option+Command offer, quiet updates for new installs,
-  and tour and What's new preferences are done (1916037). Left: the appimage and dmg checks, the tour UI, the printable
-  shortcut sheet, a warm window under 200 ms, tray Troubleshooting, rollback, Mica, docs. Catalog: branch
-  premium/install-contract to document and validate the `install` object.
-- **Lens**: #57/#58/#59 are combined, with the apt fix and one CHANGELOG section (e18f750, green). The WIP adds the
-  result card and history and turned CI red. Left: make it build, platform drag-out (skip safely where not doable),
-  a month of capture history, the shared items.
+## What's left
+### Phase 1 (code)
+- **Control**: real app icons per platform (icon theme on Linux, shortcut icons on Windows, bundle icons on macOS,
+  letter tiles as fallback), UI wiring of the core in c3d392e, snapshot writer (`<registry>/../search/arcade.control.json`,
+  items kind "app", score 0-100, mergeKey "app:<desktop id | bundle id | install key>") and search.run on its Link
+  server, shared items, a PR. Check the WIP 6ef1a96 builds first.
+- **Tools**: appimage and dmg checks (red), tour UI, printable shortcut sheet, warm window under 200 ms,
+  Troubleshooting tray, rollback, Mica, docs. verify-vendored.py may need rev support.
+- **Lens**: make the WIP build, platform drag-out (leave it out where egui/winit can't), a month of capture history
+  (at most 500, clearable), shared items.
+- **Catalog**: branch premium/install-contract: document and validate the `install` object as Tools reads it.
+- Shared items to recheck on every app: PERF-3, Troubleshooting tray, shortcut.used, welcome + What's new, macOS
+  Option+Command family (new installs only), overlay text >= 14 px, Hyprland single animation.
+### Phase 2 (CI, app by app; never merge red)
+Box, Find (macOS), Look, Tools, Lens are red; Shelf was running. Look's Linux installer job prints the regenerated
+packaging/linux/native: commit it from the artifact.
+### Phase 3 (check against the plan, then release one at a time)
+1. Link 1.4.0: squash PR #106, tag.yml rc -> Release -> Gates -> Promote.
+2. Each app: swap the pin for `tag = "v1.4.0"` (Rust) or re-vendor at v1.4.0 (Shelf, Wheel: Wheel still vendors an
+   old Qt module and needs it for shortcut.used), cargo update -p arcade-link, sync-design, then:
+   - Find: replace local FirstFrames and overlay constants with Link's; shortcut.used.
+   - Look: publish shortcut.used (stub in link.rs).
+   - Wheel: publish shortcut.used on trigger.
+3. Release each app with tag.yml rc -> Release -> Gates -> Promote; merge apps with `merge`, Link and catalog squash,
+   explicit messages, no attribution.
+
+## Local build notes
+- Qt apps (Wheel, Shelf): Qt 6.8; on a conda-style Qt prefix pass `-DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=OFF`; Wheel
+  without layer-shell-qt needs `-DARCADE_REQUIRE_LAYERSHELLQT=OFF` (dev only). Each repo's `scripts/check` runs
+  what CI runs.
+- clang-format 18 misformats a whole test file when a test function holds `#ifdef`: use a runtime check instead.

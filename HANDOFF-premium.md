@@ -1,90 +1,119 @@
-# Arcade premium plan: handoff (2026-12-13)
+# Arcade premium plan: handoff (2026-12-15)
 
-This is working state for the next session. It is not user documentation. The plan itself is the owner's Claude Doc
-"Arcade suite: 10x premium plan".
+Working state for the next session (cloud). It is not user documentation. The plan itself is the owner's Claude Doc
+"Arcade suite: 10x premium plan". About 85% is done: all code that needed the owner's Windows PC is written,
+pushed and live-tested there. What's left is Linux testing, three small code items, CI, and Phase 3 (Link 1.4.0
+tag, re-pin, releases).
 
-## Owner's rules
+## Owner's rules (unchanged, all mandatory)
 - Nothing may break. The owner tests on Windows and Linux (CachyOS + Hyprland); macOS must not regress. Every app keeps
   working alone; new behaviour degrades to today's when a peer app is missing or Link is off.
-- Memory: all Arcade apps together stay around or under 700-800 MB (less is better). Warm surfaces are bounded: a
-  resident app keeps its overlay hidden; an on-demand app keeps a 60 s grace and then exits.
-- Order: finish the code for every app, then CI app by app, then check every app against the plan, then release
-  stables one at a time (tag.yml rc -> Release -> Gates -> Promote). Link 1.4.0 goes first, so apps can bump their pin.
-  No multi-week roadmap.
-- Integration: one verb per app, delegation through Arcade Link, no central runtime, Hyprland only via runtime
-  hyprctl keyword (never the user's config).
-- Never merge red CI. Commit as "qa p1"; no AI attribution anywhere (see each repo's CLAUDE.md). Pass explicit
-  merge messages. Apps merge with `merge`; Link and catalog squash. No HTML tracker pages.
+- Memory: all Arcade apps together stay around or under 700-800 MB. Warm surfaces are bounded.
+- Hyprland only via runtime `hyprctl keyword` (never the user's config).
+- **Never merge red CI.** Commit as "qa p1" (`git -c user.name="qa p1" -c user.email="$(git log -1 --format=%ae)"
+  commit`); **no AI attribution anywhere**: no Co-Authored-By, no "Generated with" in PR bodies (each repo's
+  CLAUDE.md). Pass explicit merge messages. Apps merge with `merge`; Link and catalog squash. No HTML tracker pages.
+- Shortcut requirements for every app: the recorder accepts any valid chord; conflicts with other Arcade apps and the
+  system are shown with **Take it from <App>**; shortcuts work after a restart and after a settings change; closing
+  the window keeps the app in the tray, quitting is from the tray. A cleared shortcut is an empty accelerator in the
+  manifest (SPEC 8.5).
 
-## Branches
-Continue on each repo's working branch (it has the PR). `wip/premium-handoff` in every repo points at the same commit
-as its working branch. CI states are at the listed head.
+## Where every repo stands (all pushed; nothing exists only on the PC)
 
-| Repo | Working branch | Head | PR | CI at head | Phase 1 code |
+| Repo | Branch | Head | PR | CI at head | Windows live test |
 |---|---|---|---|---|---|
-| Arcade-Link | premium/link-1.4 | a62c4a1 | #106 | green | done |
-| Arcade-Find | premium/find-fallbacks-motion | 06021bc | #47 | red: check (macos-15) only | done |
-| Arcade-box | premium/box-1.3 | 942860a | #84 | red: Check on all four OSes (not looked at yet) | done |
-| Arcade-clipboard | premium/picker | 88a8a3b | #55 | green | done |
-| Arcade-look | premium/look-1.2-more | 448158d | #64 (draft) | red: Installers / Linux (expected: regenerate packaging/linux/native from the artifact), Check windows and macos | done |
-| Arcade-wheel | premium/ring-surfaces-motion | 9f480eb | #36 | green | done (shortcut.used waits for the Link 1.4 Qt module) |
-| Arcade-Shelf | premium/tiles-motion | 34261d1 | #33 | running at handoff | done |
-| Arcade-control | premium/control-1.1-more | 6ef1a96 | none yet | not run | NOT DONE |
-| Arcade-tools | premium/tools-10x | 026c3c6 | #93 | red: 8 checks (appimage, dmg, ...) | NOT DONE |
-| Arcade-lens | premium/lens-1.3 | 11300d6 | #60 | red: test on 3 OSes (WIP doesn't build) | NOT DONE |
-| Arcade-catalog | premium/install-contract (to create) | - | none | - | NOT DONE |
+| Arcade-Link | premium/link-1.4 | 1389534 | #106 (draft) | green | n/a |
+| Arcade-clipboard | premium/picker | b8cb4d6 | #55 | **green (11/11)** | passed |
+| Arcade-look | premium/look-1.2-more | 8117a36 | #64 | running (see below) | passed |
+| Arcade-tools | premium/tools-10x | 3887d39 | #93 | red: LINK-2 only; macOS cancelled (no runner) | passed |
+| Arcade-control | premium/control-1.1-more | 8b7ec2f | #23 | red: LINK-2 only | passed (bug found and fixed) |
+| Arcade-lens | premium/lens-1.3 | 6d79f49 | #60 | green except macOS (re-run started) | passed |
+| Arcade-wheel | premium/ring-surfaces-motion | 6dcb328 | #36 | red: Linux AppImage "vendored differs from released source" only | unit tests only |
+| Arcade-Shelf | premium/tiles-motion | c038fac | #33 | macOS re-run started (hdiutil retry added) | not this session |
+| Arcade-Find | premium/find-fallbacks-motion | a9e2e1f | #47 | green | used as the peer in every Take it from test |
+| Arcade-box | premium/box-1.3 | 2bfe793 | #84 | green | not this session |
+| Arcade-catalog | premium/install-contract | (see PR) | #31 | check it | n/a |
 
-Apps that use Link 1.4 before it is tagged pin the PR commit: Rust `rev = "a62c4a1fe9356e44ba8bbd88781e1e318781b5e8"`;
-Shelf vendors the Qt module and kit from that commit (scripts/vendor-link.py). Phase 3 swaps every pin for `v1.4.0`.
+Rust apps pin Link at `rev = "31a6718df2bb62515ae2562659d3d698c4a19ab9"` (Box still at a62c4a1). Look's pin also
+carries `version = "1.4.0"` because cargo deny rejects wildcards.
 
-## Done this session (2026-12-13)
-- **Box**: live provider "Tools" (search.query/search.run), shortcut.used, Island PERF-3 (status and --status),
-  result card for single-output jobs (Open, Copy, Pin, Send to Shelf, Open in Look, Show in folder, More; no Undo:
-  there is no safe trash), Troubleshooting tray with About, macOS default Shift+Super+Space for new installs,
-  What's new card, Windows 11 Mica on the Dashboard (opt-in setting, Windows 11 only).
-- **Find**: provider not_found read from the reason too, What's new card.
-- **Clipboard**: live provider "Clips" wired into the Link handler, not_found errors, Troubleshooting tray on Linux
-  (DBusMenu), Windows and macOS, About opens Settings there, macOS Alt+Super+V for new installs (and a fix: a fresh
-  profile saved the previous default on its second launch), What's new card; notices/CI accept a rev pin.
-- **Look**: AppImage 165 -> 107 MiB (decoder-only FFmpeg built in CI, unused GStreamer plugins dropped, 120 MiB CI
-  gate), look.inspect thumbnail option, macOS Alt+Super+Y, Troubleshooting tray, What's new card. Draft PR #64.
-- **Wheel**: slot suggestions (Control's snapshot blended with the picker's own frecency, deck apps left out),
-  PERF-3, Troubleshooting tray with About, overlay text 14 px (tested), welcome and What's new cards, light/dark
-  petal shots in docs/user/images.
-- **Shelf**: vendored Link 1.4 Qt module and kit; live provider "Shelf" (every collection, Open/Copy/Remove,
-  not_found); aliases (item menu, Alias...) and usage ranking in the filter and search, clearable in Settings >
-  Storage; shelf.add carries job `item.keep` (Send to Shelf target); PERF-3; shortcut.used; Troubleshooting tray with
-  About; overlay type 15/14 px in the panel; macOS Alt+Super+S for new installs; welcome (empty collection) and
-  What's new (Settings); UI test frame wait asks for a frame on every poll (the macOS UiTest failure).
+**macOS CI:** every cancelled macOS job this week was GitHub, not code: "The job was not acquired by Runner of type
+hosted even after multiple attempts. Due to capacity constraints, jobs targeting macOS arm64 runners may experience
+longer queue times." Re-run them (`gh run rerun <run> --job <job>`); never merge until they are green.
 
-## What's left
-### Phase 1 (code)
-- **Control**: real app icons per platform (icon theme on Linux, shortcut icons on Windows, bundle icons on macOS,
-  letter tiles as fallback), UI wiring of the core in c3d392e, snapshot writer (`<registry>/../search/arcade.control.json`,
-  items kind "app", score 0-100, mergeKey "app:<desktop id | bundle id | install key>") and search.run on its Link
-  server, shared items, a PR. Check the WIP 6ef1a96 builds first.
-- **Tools**: appimage and dmg checks (red), tour UI, printable shortcut sheet, warm window under 200 ms,
-  Troubleshooting tray, rollback, Mica, docs. verify-vendored.py may need rev support.
-- **Lens**: make the WIP build, platform drag-out (leave it out where egui/winit can't), a month of capture history
-  (at most 500, clearable), shared items.
-- **Catalog**: branch premium/install-contract: document and validate the `install` object as Tools reads it.
-- Shared items to recheck on every app: PERF-3, Troubleshooting tray, shortcut.used, welcome + What's new, macOS
-  Option+Command family (new installs only), overlay text >= 14 px, Hyprland single animation.
-### Phase 2 (CI, app by app; never merge red)
-Box, Find (macOS), Look, Tools, Lens are red; Shelf was running. Look's Linux installer job prints the regenerated
-packaging/linux/native: commit it from the artifact.
-### Phase 3 (check against the plan, then release one at a time)
-1. Link 1.4.0: squash PR #106, tag.yml rc -> Release -> Gates -> Promote.
-2. Each app: swap the pin for `tag = "v1.4.0"` (Rust) or re-vendor at v1.4.0 (Shelf, Wheel: Wheel still vendors an
-   old Qt module and needs it for shortcut.used), cargo update -p arcade-link, sync-design, then:
-   - Find: replace local FirstFrames and overlay constants with Link's; shortcut.used.
-   - Look: publish shortcut.used (stub in link.rs).
-   - Wheel: publish shortcut.used on trigger.
+**LINK-2 / vendored failures** (Tools, Control, Wheel) clear only in Phase 3: LINK-2 wants a v1 tag pin, Wheel's
+check wants the vendored Link to match a released tag.
+
+## Done on 2026-12-14/15 (Windows PC)
+- Clipboard: "No clips" in the picker fixed; picker opens at its own size from a minimized window (native
+  `unminimize` bridge); Show closes the picker first; recorder with conflicts and Take it from; Linux CI flake fixed.
+- Tools: tour, What's new, Print sheet, Mica, macOS shortcut family, cheat sheet hint uses the chosen key, printed key
+  names ("Ctrl+Alt+/" not "Slash", arrows), a cleared Arcade shortcut stays listed as "No shortcut" and can be set
+  again, Linux closed window frees memory after 8 s.
+- Look: recorder mock and UI checks on Windows paths; **`shortcut.used` now sent for real and listed in the manifest
+  (8117a36)**; the Linux `link_consumer` peer test now counts `ids::APPS.len() - 1` (Link 1.4 added Control, so 7
+  peers, not 6) — that test was the red "Check (ubuntu-24.04)"; confirm it is green.
+- Control: **Settings now rewrites the manifest when a shortcut changes** (before, only Tools' path or a restart did,
+  so other apps saw the old key); a cleared shortcut stays in the manifest with an empty accelerator.
+- Lens: history keeps a month (at most 500, pruned on save); What's new card on General after an update (marker file
+  `whats-new-seen` in the config dir, new installs skip it).
+- Wheel: tests fixed for Windows and macOS. Shelf: hdiutil attach retries.
+- Catalog: PR #31 validates the `install` object exactly as Tools' `AppContract::from_catalog` reads it (validator,
+  schema `$defs/installContract`, CONTRIBUTING section, tests).
+
+Windows live tests passed for Clipboard, Look, Tools, Lens and Control: recorder, conflict text ("Arcade Find already
+uses Ctrl+Alt+F."), Take it from Find (manifests updated on both sides), cleared shortcuts, restart keeps the key,
+close-to-tray with the shortcut still working. Tools' cheat sheet opens on Ctrl+Alt+/ with the window closed.
+
+## What's left (do it in this order)
+
+### 1. Small code items
+- **Find: send `shortcut.used`** when Find's own global shortcut fires (Find has none today). Pattern: Look
+  `src-tauri/src/link.rs` `shortcut_used` (Presence `publish_event(arcade_link::manifest::events::SHORTCUT_USED,
+  {"text": <shortcut id>})` off the UI thread) and list `EventInfo::shortcut_used("Arcade Find")` in the manifest's
+  `events`. Control and Lens already do it. Also from the old plan: replace Find's local FirstFrames and overlay
+  constants with Link's.
+- **Wheel: confirm `shortcut.used`** is published on trigger (grep shows files mention it; verify it is real, not a
+  stub, once the vendored Qt module is at v1.4.0).
+- **Look**: confirm PR #64 CI is green at 8117a36 (Linux `link_consumer` test).
+
+### 2. Linux testing (owner requirement; nothing was live-tested on Linux yet)
+Control's full test suite passed on Linux (WSL) at 8b7ec2f. Everything else is still to do. For every app, on Linux:
+build, run the test suite, then run it under a Wayland compositor (sway headless + grim for screenshots works:
+`WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 sway`, `grim out.png`, `wtype` for keys) and check: Settings
+opens, the recorder records a chord, the conflict text and Take it from <App> appear and work (both manifests in
+`~/.local/share/arcade/apps/` or the Link registry update), a cleared shortcut shows "No shortcut", the key survives a
+restart, closing keeps the app in the tray. Save screenshots and list them in the final report.
+Report explicitly the **Hyprland-only paths that were not exercised** (no Hyprland available outside the owner's
+machine; CI's `desktop / hyprland` job covers part): registering via `hyprctl keyword bind`, rebinding at runtime
+after a change, Take it from unbinding the peer via hyprctl, the single Hyprland open animation and layer/window
+rules.
+
+### 3. CI, app by app
+Re-run cancelled macOS jobs until a runner takes them. Never merge red.
+
+### 4. Phase 3: release (check every app against the owner's plan doc first)
+1. Link 1.4.0: un-draft and squash PR #106 (green at 1389534), then tag.yml rc -> Release -> Gates -> Promote.
+2. Each app: swap the pin for `tag = "v1.4.0"` (Rust; keep `version = "1.4.0"` where cargo deny needs it),
+   `cargo update -p arcade-link`, sync-design; re-vendor at v1.4.0 for Shelf and Wheel (Wheel's
+   `scripts/revendor` / Shelf `scripts/vendor-link.py`). This clears LINK-2 (Tools, Control) and Wheel's vendored check.
 3. Release each app with tag.yml rc -> Release -> Gates -> Promote; merge apps with `merge`, Link and catalog squash,
-   explicit messages, no attribution.
+   explicit messages, no attribution. Catalog PR #31 squash after its CI is green.
+4. Final report to the owner: per app what changed, CI state, Windows evidence (above), Linux evidence (screenshots),
+   and the Hyprland-only list.
+
+## Notes
+- The owner's PC is back on the installed apps (all manifests point at `%LOCALAPPDATA%\Programs\...`, keys: Box
+  Ctrl+Alt+Space, Clipboard Ctrl+Alt+V, Control Ctrl+Alt+U / Ctrl+Alt+P, Find Ctrl+Alt+F, Lens Ctrl+Alt+Shift+L,
+  Look Ctrl+Alt+Shift+Space, Shelf Ctrl+Alt+S, Wheel F8). Nothing else needs the PC.
+- Windows-only Flutter widget-test failures in Clipboard (startup notice CB-8, create mesh) also fail on base
+  88a8a3b; not caused by this work.
 
 ## Local build notes
 - Qt apps (Wheel, Shelf): Qt 6.8; on a conda-style Qt prefix pass `-DPKG_CONFIG_USE_CMAKE_PREFIX_PATH=OFF`; Wheel
   without layer-shell-qt needs `-DARCADE_REQUIRE_LAYERSHELLQT=OFF` (dev only). Each repo's `scripts/check` runs
-  what CI runs.
+  what CI runs (Look's Linux part needs an Arcade-Link checkout next to it for `tools/e2e.py`).
+- Wheel test targets: `test_WheelController`, `test_WheelLink` (`ctest -R`).
 - clang-format 18 misformats a whole test file when a test function holds `#ifdef`: use a runtime check instead.
+- A Tools dev build needs `cargo build --release -p arcade-tools-overlay` next to the main exe, or the cheat-sheet
+  shortcut doesn't register.

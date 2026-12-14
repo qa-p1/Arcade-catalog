@@ -245,6 +245,9 @@
             "maxLength": 100,
             "pattern": "^[^\\n]*\\.$"
           }
+        },
+        "install": {
+          "$ref": "#/$defs/installContract"
         }
       }
     },
@@ -513,6 +516,135 @@
             "$ref": "#/$defs/browserMatch"
           },
           "description": "Pages where no hover button shows."
+        }
+      }
+    },
+    "installContract": {
+      "type": "object",
+      "description": "How Arcade Tools installs an app it doesn't have compiled in (Arcade-tools docs/dev/new-app.md). Tools ignores it for its compiled apps, and drops an object that breaks these rules (the app is then shown without Install). An installable app's id is arcade.<lowercase letters> (at most 32) and its name \"Arcade <Word>\".",
+      "required": [
+        "contract"
+      ],
+      "properties": {
+        "contract": {
+          "const": 1
+        },
+        "executables": {
+          "type": "object",
+          "properties": {
+            "linux": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_. -]{0,63}(?<![ .])$",
+              "description": "Ends in .AppImage. Default: <Name-With-Dashes>.AppImage."
+            },
+            "windows": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_. -]{0,63}(?<![ .])$",
+              "description": "Ends in .exe. Default: arcade-<id suffix>.exe."
+            },
+            "macos": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_. -]{0,63}(?<![ .])$",
+              "description": "Contents/MacOS/<this> in <Name>.app. Default: arcade-<id suffix>."
+            }
+          }
+        },
+        "macosBundleId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9.-]{1,64}$",
+          "description": "Default: dev.arcade.<Word>."
+        },
+        "windowsRunName": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9]{1,64}$",
+          "description": "The HKCU Run value the app's installer writes. Default: Arcade<Word>."
+        },
+        "startAtLogin": {
+          "type": "boolean",
+          "description": "Can only turn the Start at login offer off; an app with resident false never starts at login."
+        },
+        "dataFolders": {
+          "type": "object",
+          "description": "Folders beyond the shared arcade/<app> ones, for backup, diagnostics and Remove data.",
+          "properties": {
+            "linux": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "root",
+                  "path"
+                ],
+                "properties": {
+                  "root": {
+                    "enum": [
+                      "config",
+                      "data",
+                      "cache"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?![/])(?!.*(^|/)\\.{1,2}(/|$))(?!.*//)[^\\\\:\\u0000-\\u001f]*$",
+                    "description": "Relative to root; its first folder name contains \"arcade\" (any case), because Remove data deletes it."
+                  }
+                }
+              }
+            },
+            "windows": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "root",
+                  "path"
+                ],
+                "properties": {
+                  "root": {
+                    "enum": [
+                      "roaming",
+                      "local"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?![/])(?!.*(^|/)\\.{1,2}(/|$))(?!.*//)[^\\\\:\\u0000-\\u001f]*$",
+                    "description": "Relative to root; its first folder name contains \"arcade\" (any case), because Remove data deletes it."
+                  }
+                }
+              }
+            },
+            "macos": {
+              "type": "array",
+              "maxItems": 8,
+              "items": {
+                "type": "object",
+                "required": [
+                  "root",
+                  "path"
+                ],
+                "properties": {
+                  "root": {
+                    "enum": [
+                      "support",
+                      "caches",
+                      "preferences"
+                    ]
+                  },
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^(?![/])(?!.*(^|/)\\.{1,2}(/|$))(?!.*//)[^\\\\:\\u0000-\\u001f]*$",
+                    "description": "Relative to root; its first folder name contains \"arcade\" (any case), because Remove data deletes it."
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }

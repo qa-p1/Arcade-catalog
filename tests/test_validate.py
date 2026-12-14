@@ -341,6 +341,80 @@ class ValidatorTests(unittest.TestCase):
         for fragment in ("/bad/0/tag", "/bad/1/reason", "/bad/2/since", "/bad/3/tag"):
             self.assertTrue(any(fragment in error for error in errors), (fragment, errors))
 
+    def test_install_contract_follows_what_tools_reads(self) -> None:
+        root = self.new_root()
+        catalog = json.loads((root / "catalog.json").read_text())
+        app = catalog["apps"][0]
+        app["install"] = {"contract": 1}
+        write_json(root / "catalog.json", catalog)
+        self.assertEqual(self.errors_for(root), [])
+        app["install"] = {
+            "contract": 1,
+            "executables": {"linux": "Arcade-Alpha.AppImage", "windows": "arcade-alpha.exe", "macos": "arcade-alpha"},
+            "macosBundleId": "dev.arcade.Alpha",
+            "windowsRunName": "ArcadeAlpha",
+            "startAtLogin": False,
+            "dataFolders": {
+                "linux": [{"root": "config", "path": "arcade-alpha-old"}],
+                "windows": [{"root": "roaming", "path": "Arcade Alpha Old"}],
+                "macos": [{"root": "support", "path": "dev.arcade.alpha-old/cache"}],
+            },
+        }
+        write_json(root / "catalog.json", catalog)
+        self.assertEqual(self.errors_for(root), [])
+
+        app["install"] = {
+            "contract": 2,
+            "executables": {"linux": "alpha", "windows": "../alpha.exe", "macos": ".alpha"},
+            "macosBundleId": "dev arcade",
+            "windowsRunName": "Arcade-Alpha",
+            "startAtLogin": "yes",
+            "dataFolders": {
+                "linux": [{"root": "roaming", "path": "arcade-alpha"}, {"root": "data", "path": "../arcade"}],
+                "windows": [{"root": "local", "path": "Alpha"}, {"root": "local", "path": "C:arcade"}],
+                "macos": [{"root": "support", "path": f"arcade-{n}"} for n in range(9)],
+            },
+        }
+        write_json(root / "catalog.json", catalog)
+        errors = self.errors_for(root)
+        for fragment in (
+            "/install/contract",
+            "/install/executables/linux",
+            "/install/executables/windows",
+            "/install/executables/macos",
+            "/install/macosBundleId",
+            "/install/windowsRunName",
+            "/install/startAtLogin",
+            "/install/dataFolders/linux/0/root",
+            "/install/dataFolders/linux/1/path",
+            "/install/dataFolders/windows/0/path",
+            "/install/dataFolders/windows/1/path",
+            "/install/dataFolders/macos",
+        ):
+            self.assertTrue(any(fragment + ":" in error or error.endswith(fragment) or f"{fragment} " in error for error in errors), (fragment, errors))
+
+        # Only ids and names Tools can derive safe folder, bundle and Run names from are installable.
+        app["install"] = {"contract": 1}
+        app["id"] = "arcade.alpha-2"
+        app["name"] = "Arcade Alpha Two"
+        catalog["bundles"][0]["apps"] = ["arcade.alpha-2"]
+        write_json(root / "catalog.json", catalog)
+        errors = self.errors_for(root)
+        self.assertTrue(any("/apps/0/id" in error and "installable" in error for error in errors), errors)
+        self.assertTrue(any("/apps/0/name" in error and "installable" in error for error in errors), errors)
+
+    def test_install_unknown_fields_and_start_at_login_only_warn(self) -> None:
+        root = self.new_root()
+        catalog = json.loads((root / "catalog.json").read_text())
+        catalog["apps"][0]["install"] = {"contract": 1, "future": True}
+        catalog["apps"][0]["resident"] = False
+        catalog["apps"][0]["install"]["startAtLogin"] = True
+        write_json(root / "catalog.json", catalog)
+        errors, warnings = validate_repository(root)
+        self.assertEqual(errors, [])
+        self.assertTrue(any("/install/future" in warning for warning in warnings), warnings)
+        self.assertTrue(any("/install/startAtLogin" in warning for warning in warnings), warnings)
+
     def test_icon_files_and_github_urls_are_checked(self) -> None:
         root = self.new_root()
         catalog = json.loads((root / "catalog.json").read_text())

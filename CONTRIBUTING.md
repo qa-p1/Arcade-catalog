@@ -33,6 +33,47 @@ background. Add screenshots only when the image exists on the app repository's
 own icon: copy an SVG when available, or provide a 256×256 PNG when it has no
 SVG. Keep it at `icons/<app-id>.svg` or `icons/<app-id>.png`.
 
+To make a new app installable from Tools, add an `install` object (contract 1).
+Without it, Tools lists the app but offers no Install. The smallest one is
+`"install": {"contract": 1}`. With it, an app that follows Arcade Link's
+`NEW_APP_SPEC.md` installs from `Arcade-<Word>.AppImage`, `arcade-<id suffix>.exe`
+and `Arcade <Word>.app`. Override those names only when the app's release assets
+differ:
+
+```json
+"install": {
+  "contract": 1,
+  "executables": { "linux": "Arcade-Notes.AppImage", "windows": "arcade-notes.exe", "macos": "arcade-notes" },
+  "macosBundleId": "dev.arcade.Notes",
+  "windowsRunName": "ArcadeNotes",
+  "startAtLogin": true,
+  "dataFolders": {
+    "linux":   [{ "root": "config",  "path": "arcade-notes-old" }],
+    "windows": [{ "root": "roaming", "path": "Arcade Notes Old" }],
+    "macos":   [{ "root": "support", "path": "dev.arcade.notes-old" }]
+  }
+}
+```
+
+The validator applies the same rules as Tools, which drops an object that breaks
+them:
+
+- The app's id is `arcade.<lowercase letters>` (at most 32) and its name is
+  `Arcade <Word>`.
+- Executable names are plain file names. The Linux one ends in `.AppImage` and
+  the Windows one in `.exe`.
+- `macosBundleId` uses only letters, digits, `.` and `-`. `windowsRunName` uses
+  only letters and digits.
+- Each data folder is a plain relative path under its own platform's root:
+  `config`, `data` or `cache` on Linux; `roaming` or `local` on Windows;
+  `support`, `caches` or `preferences` on macOS. Its first folder name contains
+  "arcade", because **Remove data** deletes it. Each platform allows at most 8.
+- `startAtLogin` can only turn the offer off. An app with `resident: false`
+  never starts at login.
+
+Tools has the 8 suite apps and itself compiled in, and ignores their `install`
+object. The validator warns if one has it.
+
 If the app needs a shared external helper, add an engine entry only when the
 app's source or documentation confirms that it uses the helper. Include package
 manager commands only for package names you have checked.

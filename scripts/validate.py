@@ -49,6 +49,22 @@ CATALOG_FIELDS = {"schema", "updated", "apps", "tools", "bundles", "rules", "bro
 ENGINES_FIELDS = {"schema", "engines"}
 INDEX_FIELDS = {"schema", "sheets"}
 SHEET_FIELDS = {"schema", "id", "name", "checkedVersion", "sources", "match", "groups"}
+# The apps Tools has compiled in (Arcade Link's ids::APPS and Tools itself): Tools ignores their `install` object.
+COMPILED_APPS = {
+    "arcade.box", "arcade.lens", "arcade.look", "arcade.wheel", "arcade.clipboard", "arcade.shelf", "arcade.find",
+    "arcade.control", "arcade.tools",
+}
+INSTALL_FIELDS = {"contract", "executables", "macosBundleId", "windowsRunName", "startAtLogin", "dataFolders"}
+# Where each platform's data folders may sit (Tools' `apps::Root`).
+DATA_ROOTS = {
+    "linux": {"config", "data", "cache"},
+    "windows": {"roaming", "local"},
+    "macos": {"support", "caches", "preferences"},
+}
+EXECUTABLE_SUFFIX = {"linux": ".AppImage", "windows": ".exe", "macos": ""}
+INSTALL_ID = re.compile(r"^arcade\.[a-z]{1,32}$")
+INSTALL_NAME = re.compile(r"^Arcade [A-Z][A-Za-z0-9]{0,31}$")
+PLAIN_FILE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_. -]{0,63}$")
 
 
 class DuplicateJSONKey(ValueError):
@@ -437,6 +453,106 @@ def _check_bad(obj: dict[str, Any], file: str, path: str, reporter: Reporter) ->
             reporter.error(file, f"{where}/reason", "expected 1-200 characters")
 
 
+def _check_install(app: dict[str, Any], file: str, path: str, reporter: Reporter) -> None:
+    """The `install` object exactly as Tools reads it (Arcade-tools `AppContract::from_catalog`, contract 1).
+
+    Tools drops an object that fails these rules and shows the app without Install, so here they are errors.
+    """
+    if "install" not in app:
+        return
+    where = f"{path}/install"
+    install = app["install"]
+    app_id = app.get("id")
+    if app_id in COMPILED_APPS:
+        reporter.warning(file, where, "Tools installs this app from its compiled contract and ignores this object")
+    if not isinstance(install, dict):
+        reporter.error(file, where, "expected an object")
+        return
+    for key in sorted(set(install) - INSTALL_FIELDS):
+        reporter.warning(file, f"{where}/{key}", "unknown field; Tools ignores it")
+    if type(install.get("contract")) is not int or install["contract"] != 1:
+        reporter.error(file, f"{where}/contract", "must be 1 (the only contract Tools reads)")
+    if isinstance(app_id, str) and not INSTALL_ID.fullmatch(app_id):
+        reporter.error(file, f"{path}/id", "an installable app's id must be arcade.<lowercase letters>, at most 32")
+    name = app.get("name")
+    if isinstance(name, str) and not INSTALL_NAME.fullmatch(name):
+        reporter.error(file, f"{path}/name", 'an installable app\'s name must be "Arcade <Word>" (one ASCII word)')
+
+    executables = install.get("executables", {})
+    if not isinstance(executables, dict):
+        reporter.error(file, f"{where}/executables", "expected an object")
+        executables = {}
+    for os_name in sorted(set(executables) - set(OS_NAMES)):
+        reporter.warning(file, f"{where}/executables/{os_name}", "unknown platform; Tools ignores it")
+    for os_name in OS_NAMES:
+        if os_name not in executables:
+            continue
+        value = executables[os_name]
+        suffix = EXECUTABLE_SUFFIX[os_name]
+        if (
+            not isinstance(value, str)
+            or not PLAIN_FILE.fullmatch(value)
+            or value.endswith((" ", "."))
+            or not value.endswith(suffix)
+        ):
+            ending = f", ending in {suffix}" if suffix else ""
+            reporter.error(file, f"{where}/executables/{os_name}", f"expected a plain file name{ending}")
+
+    for key, pattern, allowed in (
+        ("macosBundleId", r"[A-Za-z0-9.-]{1,64}", "letters, digits, . and -"),
+        ("windowsRunName", r"[A-Za-z0-9]{1,64}", "letters and digits"),
+    ):
+        if key in install and (not isinstance(install[key], str) or not re.fullmatch(pattern, install[key])):
+            reporter.error(file, f"{where}/{key}", f"expected 1-64 {allowed}")
+
+    if "startAtLogin" in install:
+        if type(install["startAtLogin"]) is not bool:
+            reporter.error(file, f"{where}/startAtLogin", "expected a boolean")
+        elif install["startAtLogin"] and app.get("resident") is False:
+            reporter.warning(file, f"{where}/startAtLogin", "an on-demand app (resident false) never starts at login")
+
+    folders = install.get("dataFolders", {})
+    if not isinstance(folders, dict):
+        reporter.error(file, f"{where}/dataFolders", "expected an object")
+        return
+    for os_name in sorted(set(folders) - set(OS_NAMES)):
+        reporter.warning(file, f"{where}/dataFolders/{os_name}", "unknown platform; Tools ignores it")
+    for os_name in OS_NAMES:
+        entries = folders.get(os_name, [])
+        list_path = f"{where}/dataFolders/{os_name}"
+        if not isinstance(entries, list):
+            reporter.error(file, list_path, "expected an array")
+            continue
+        if len(entries) > 8:
+            reporter.error(file, list_path, "at most 8 data folders per platform")
+        for index, entry in enumerate(entries):
+            entry_path = f"{list_path}/{index}"
+            if not _required_object(entry, file, entry_path, ("root", "path"), reporter):
+                continue
+            for key in sorted(set(entry) - {"root", "path"}):
+                reporter.warning(file, f"{entry_path}/{key}", "unknown field; Tools ignores it")
+            if "root" in entry and (not isinstance(entry["root"], str) or entry["root"] not in DATA_ROOTS[os_name]):
+                roots = ", ".join(sorted(DATA_ROOTS[os_name]))
+                reporter.error(file, f"{entry_path}/root", f"must be one of {roots} on {os_name}")
+            if "path" not in entry:
+                continue
+            folder = entry["path"]
+            parts = folder.split("/") if isinstance(folder, str) else []
+            plain = (
+                isinstance(folder, str)
+                and folder != ""
+                and not any(c in folder for c in "\\:")
+                and not any(ord(c) < 32 or ord(c) == 127 for c in folder)
+                and not folder.startswith("/")
+                and all(part not in ("", ".", "..") for part in parts)
+            )
+            if not plain:
+                reporter.error(file, f"{entry_path}/path", "expected a plain relative path (no .., \\, : or leading /)")
+            elif "arcade" not in parts[0].lower():
+                # "Remove data" deletes the folder, so it must be one of Arcade's own.
+                reporter.error(file, f"{entry_path}/path", 'the first folder name must contain "arcade"')
+
+
 def _validate_app(
     app: Any,
     index: int,
@@ -529,6 +645,7 @@ def _validate_app(
     if "homepage" in app:
         _https_url(app["homepage"], file, f"{path}/homepage", reporter, hosts={"github.com"})
     _check_bad(app, file, path, reporter)
+    _check_install(app, file, path, reporter)
     return app_id, name
 
 

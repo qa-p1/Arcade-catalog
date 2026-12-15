@@ -1,0 +1,4 @@
+subscribe: {'topics': ['app.event']}
+EVENT {"app": "arcade.find", "data": {"text": "show"}, "event": "shortcut.used"}
+subscribe: {'topics': ['app.event']}
+EVENT {"app": "arcade.wheel", "data": {"text": "trigger"}, "event": "shortcut.used"}

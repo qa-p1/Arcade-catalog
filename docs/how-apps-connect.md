@@ -45,6 +45,9 @@ app documentation:
 - **Save an action from Lens to Wheel.** Choose **Add to Wheel** for a finding.
   Wheel opens its settings with the action ready for you to choose a slot and
   save; Wheel does not execute command text through a shell.
+- **See what takes the space.** Find can ask Control how much a folder from your
+  search takes, and Control can preview the largest files its Storage page finds
+  in Look or keep them on a Shelf.
 - **Use results from Find.** Find can offer compatible results to Look, Box,
   Clipboard, Lens, Shelf, and Wheel. For example, preview a file, run a
   compatible Box action, or add a selection to Shelf.

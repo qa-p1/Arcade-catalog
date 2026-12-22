@@ -6,9 +6,8 @@ order: 9
 # Glossary
 
 - **Adopt:** Take over an app that was installed outside Tools so Tools can
-  manage that existing installation. The current Tools build does not offer
-  adoption: it can launch unmanaged apps, but cannot update or remove them as
-  managed installs.
+  manage that existing installation. Choose **Let Tools manage it** on the
+  app's card; until then Tools can only open the app.
 - **Bundle:** A named selection of Arcade apps in the catalog, such as
   Essentials or Screen and capture. It is a group of apps, not a single
   installer file.

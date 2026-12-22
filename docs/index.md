@@ -5,11 +5,13 @@ order: 1
 
 # What Arcade is
 
-Arcade is seven small desktop apps. Each is useful on its own, and they get
+Arcade is eight small desktop apps. Each is useful on its own, and they get
 better together when you choose to connect them.
 
 - **Arcade Box** — Run quick actions on files, media, and text.
 - **Arcade Clipboard** — Keep clipboard history in sync across devices.
+- **Arcade Control** — Manage your apps, what runs, what starts at login and
+  what fills the disk.
 - **Arcade Find** — Find files by name or content.
 - **Arcade Lens** — Select a screen area and act on it.
 - **Arcade Look** — Preview files without opening another app.

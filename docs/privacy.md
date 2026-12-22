@@ -41,6 +41,8 @@ privacy rules.
   lookup, or cloud speech transcription. Speech tools send the selected audio
   to Groq when you configure and use a Groq key. Box asks before first use of
   outbound, network, or command effects, including in a pipeline.
+- **Arcade Control** contacts the package sources and registries you search and
+  install from. It sends no telemetry.
 - **Arcade Lens** can open configured web search, map, product, and lookup
   providers with the finding you selected. Reverse-image search is off by
   default. If you enable it, Lens copies the selected image to your clipboard

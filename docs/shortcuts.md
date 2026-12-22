@@ -30,6 +30,8 @@ Option means the Option key.
 | Wheel | F8 | F8 | F8 |
 | Shelf | Ctrl+Alt+S | Ctrl+Alt+S | Ctrl+Alt+S |
 | Find | Ctrl+Alt+F | Ctrl+Alt+F | Ctrl+Alt+F |
+| Control, apps | Super+U | Ctrl+Alt+U | Ctrl+Option+U |
+| Control, processes | Shift+Super+U | Ctrl+Alt+P | Ctrl+Option+P |
 
 ## Fix a conflict
 

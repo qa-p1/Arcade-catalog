@@ -36,9 +36,9 @@ and data**. Review the folders shown before confirming. See
 
 ## Can Tools update an app I installed myself?
 
-Tools can launch an app it discovers outside its managed installs, but it
-cannot update or remove that copy as a managed installation. Install the app
-through Tools if you want Tools to manage its updates and uninstall.
+Yes. Choose **Let Tools manage it** on the app's card and Tools takes over that
+installation: from then on it can update, repair and remove it. Until you do,
+Tools only opens the app. Development builds are left as they are.
 
 ## Why does Windows or macOS show a warning?
 
@@ -56,4 +56,5 @@ Tools without changing the actual binding. See [Shortcuts](shortcuts.md).
 
 No. The catalog marks Windows and macOS app support as **ci**; those builds
 and tests run in CI but not on real desktops. Linux apps marked **verified**
-have had a real desktop run. Arcade Find is marked **ci** on Linux too.
+have had a real desktop run. Arcade Control and Arcade Find are marked **ci** on
+Linux too.

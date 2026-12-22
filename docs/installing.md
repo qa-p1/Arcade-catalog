@@ -20,6 +20,7 @@ Arcade app opens a confirmation in Tools; it never installs silently.
 Choose an app's GitHub Releases page:
 [Box](https://github.com/qa-p1/Arcade-box/releases),
 [Clipboard](https://github.com/qa-p1/Arcade-clipboard/releases),
+[Control](https://github.com/qa-p1/Arcade-control/releases),
 [Find](https://github.com/qa-p1/Arcade-Find/releases),
 [Lens](https://github.com/qa-p1/Arcade-lens/releases),
 [Look](https://github.com/qa-p1/arcade-look/releases),
@@ -73,7 +74,7 @@ disk image and replace the app in Applications when prompted.
 The catalog marks Windows and macOS app support as **ci**, not **verified**:
 the packages and code are built or tested in CI, but have not been run on real
 Windows or macOS desktops. Linux entries marked **verified** have had a real
-desktop run; Arcade Find is marked **ci** on Linux.
+desktop run; Arcade Control and Arcade Find are marked **ci** on Linux.
 
 See [uninstalling and your data](uninstalling.md), the
 [FAQ](faq.md), and [privacy and security](privacy.md).

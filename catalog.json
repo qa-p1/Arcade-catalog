@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-08",
+  "updated": "2026-12-22",
   "apps": [
     {
       "id": "arcade.box",
@@ -59,6 +59,7 @@
       "homepage": "https://github.com/qa-p1/Arcade-clipboard",
       "pairs": {
         "arcade.box": "Run Box tools on a clip.",
+        "arcade.control": "Copy process and system details to your history.",
         "arcade.find": "Search your files for copied text.",
         "arcade.lens": "Read text and scan codes in a copied picture.",
         "arcade.look": "Preview a copied file.",
@@ -94,8 +95,8 @@
         "arcade.clipboard": "Copy process and system details to your history.",
         "arcade.find": "Show a folder's size from your search.",
         "arcade.lens": "Look up a selected app or process in Control.",
-        "arcade.look": "Preview the largest files Storage finds.",
-        "arcade.shelf": "Keep large files from Storage on a shelf.",
+        "arcade.look": "See how much space a folder you preview takes.",
+        "arcade.shelf": "See how much space a folder on your shelf takes.",
         "arcade.tools": "Hand Arcade apps' installs and removals to Tools.",
         "arcade.wheel": "Open your apps or what's running from the wheel."
       }
@@ -158,6 +159,7 @@
       "pairs": {
         "arcade.box": "Run Box tools and pipelines on a selection.",
         "arcade.clipboard": "Send a selection to your copy history.",
+        "arcade.control": "Find a selected app or process name in Control.",
         "arcade.find": "Search your files for selected text.",
         "arcade.look": "Preview a selection in Look.",
         "arcade.shelf": "Keep a selection on a shelf.",
@@ -192,6 +194,7 @@
       "pairs": {
         "arcade.box": "Run Box tools on the file you're previewing.",
         "arcade.clipboard": "Send the file you're previewing to your devices.",
+        "arcade.control": "See how much space a folder you preview takes.",
         "arcade.find": "Search your files for the preview's name.",
         "arcade.lens": "Read text and scan codes in a picture you're previewing.",
         "arcade.shelf": "Keep the file you're previewing on a shelf.",
@@ -226,6 +229,7 @@
       "pairs": {
         "arcade.box": "Run Box tools on what you kept.",
         "arcade.clipboard": "Send what you kept to your devices.",
+        "arcade.control": "See how much space a folder on your shelf takes.",
         "arcade.find": "Search your files for kept text.",
         "arcade.lens": "Read text and scan codes in a kept picture.",
         "arcade.look": "Preview what you kept.",
@@ -258,6 +262,7 @@
       "pairs": {
         "arcade.box": "Put any Box tool on a slot.",
         "arcade.clipboard": "Open your copy history from a slot.",
+        "arcade.control": "Open your apps or what's running from the wheel.",
         "arcade.find": "Start a file search from a slot.",
         "arcade.lens": "Start a Lens capture from a slot.",
         "arcade.look": "Preview a file from a slot.",

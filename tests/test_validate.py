@@ -784,6 +784,21 @@ class ValidatorTests(unittest.TestCase):
                 schema = json.loads(schema_path.read_text(encoding="utf-8"))
                 self.assertEqual(set(data), set(schema["required"]))
 
+    def test_every_app_says_what_it_does_with_every_other(self) -> None:
+        catalog = json.loads((REPO / "catalog.json").read_text(encoding="utf-8"))
+        ids = {app["id"] for app in catalog["apps"]}
+        for app in catalog["apps"]:
+            with self.subTest(app=app["id"]):
+                self.assertEqual(ids - {app["id"]} - set(app["pairs"]), set())
+
+    def test_guides_name_every_app(self) -> None:
+        catalog = json.loads((REPO / "catalog.json").read_text(encoding="utf-8"))
+        for page in ("index.md", "installing.md", "shortcuts.md", "uninstalling.md"):
+            text = (REPO / "docs" / page).read_text(encoding="utf-8")
+            for app in catalog["apps"]:
+                with self.subTest(page=page, app=app["id"]):
+                    self.assertIn(app["name"].removeprefix("Arcade "), text)
+
 
 if __name__ == "__main__":
     unittest.main()
